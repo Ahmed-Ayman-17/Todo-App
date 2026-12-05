@@ -41,24 +41,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (_formKey.currentState?.validate() != true) return;
 
     // اجيب الـ provider بدون listen لأن في دالة وليس في الـ build
-    final authProvider =
-        Provider.of<AppAuthProvider>(context, listen: false);
+    final authProvider = Provider.of<AppAuthProvider>(context, listen: false);
 
     // اعرض Loading Dialog أثناء انتظار Firebase
     DialogUtils.showLoadingDialog(context);
 
     try {
       // الكلام مع Firebase عبر الـ Provider مش مباشرةً
-      UserCredential credential =
-          await authProvider.createUserWithEmailAndPassword(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
+      UserCredential credential = await authProvider
+          .createUserWithEmailAndPassword(
+            _emailController.text.trim(),
+            _passwordController.text,
+          );
 
       // حدّث الاسم الكامل في Firebase
-      await credential.user?.updateDisplayName(
-        _fullNameController.text.trim(),
-      );
+      await credential.user?.updateDisplayName(_fullNameController.text.trim());
 
       // أخبر الـ Provider بالـ User الجديد
       if (credential.user != null) {
@@ -89,8 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         context,
         message: _getRegisterErrorMessage(e.code),
         posBottomTitle: 'OK',
-        posBottomAction: () =>
-            Navigator.of(context, rootNavigator: true).pop(),
+        posBottomAction: () => Navigator.of(context, rootNavigator: true).pop(),
       );
     }
   }
