@@ -57,7 +57,6 @@ class DefaultFirebaseOptions {
     projectId: 'todo-app-a31ba',
     storageBucket: 'todo-app-a31ba.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAi_Upwkln_2Z4QzfGxIA8Nqrf-5j3lipA',
     appId: '1:862387112316:ios:4be95da375472e3be13cf9',
@@ -66,7 +65,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'todo-app-a31ba.firebasestorage.app',
     iosBundleId: 'com.example.todoApp',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyAi_Upwkln_2Z4QzfGxIA8Nqrf-5j3lipA',
     appId: '1:862387112316:ios:4be95da375472e3be13cf9',
