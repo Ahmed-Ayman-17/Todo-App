@@ -1,6 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:todo_app/database/collections/users_collection.dart';
+import 'package:todo_app/database/models/app_user.dart';
+import 'package:todo_app/l10n/app_localizations.dart';
 import 'package:todo_app/providers/app_auth_provider.dart';
 import 'package:todo_app/ui/common/custom_text_form_field.dart';
 import 'package:todo_app/ui/login/login_screen.dart';
@@ -57,8 +60,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // حدّث الاسم الكامل في Firebase
       await credential.user?.updateDisplayName(_fullNameController.text.trim());
 
-      // أخبر الـ Provider بالـ User الجديد
+      // احفظ بيانات اليوزر في Firestore (users collection)
       if (credential.user != null) {
+        await UsersCollection().createUser(
+          AppUser(
+            authId: credential.user!.uid,
+            fullName: _fullNameController.text.trim(),
+            email: _emailController.text.trim(),
+            mobileNumber: _mobileNumberController.text.trim(),
+          ),
+        );
         authProvider.login(credential.user!);
       }
 
@@ -88,6 +99,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         posBottomTitle: 'OK',
         posBottomAction: () => Navigator.of(context, rootNavigator: true).pop(),
       );
+    } catch (e) {
+      if (!mounted) return;
+      DialogUtils.hideDialog(context);
+
+      DialogUtils.showMessage(
+        context,
+        message: 'Failed to save user data. Please try again.\n($e)',
+        posBottomTitle: 'OK',
+        posBottomAction: () => Navigator.of(context, rootNavigator: true).pop(),
+      );
     }
   }
 
@@ -109,6 +130,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: const Color(0xFF004182),
       body: SafeArea(
@@ -144,8 +167,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Full Name Field
                 CustomTextFormField(
-                  label: 'Full Name',
-                  hintText: 'enter your full name',
+                  label: l10n.fullName,
+                  hintText: l10n.enterFullName,
                   controller: _fullNameController,
                   validator: AppValidator.validateFullName,
                   keyboardType: TextInputType.name,
@@ -154,8 +177,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Mobile Number Field
                 CustomTextFormField(
-                  label: 'Mobile Number',
-                  hintText: 'enter your mobile no.',
+                  label: l10n.mobileNumber,
+                  hintText: l10n.enterMobile,
                   controller: _mobileNumberController,
                   validator: AppValidator.validateMobileNumber,
                   keyboardType: TextInputType.phone,
@@ -164,8 +187,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // E-mail Address Field
                 CustomTextFormField(
-                  label: 'E-mail address',
-                  hintText: 'enter your email address',
+                  label: l10n.emailAddress,
+                  hintText: l10n.enterYourEmail,
                   controller: _emailController,
                   validator: AppValidator.validateEmail,
                   keyboardType: TextInputType.emailAddress,
@@ -174,8 +197,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Password Field
                 CustomTextFormField(
-                  label: 'Password',
-                  hintText: 'enter your password',
+                  label: l10n.password,
+                  hintText: l10n.enterYourPassword,
                   controller: _passwordController,
                   validator: AppValidator.validatePassword,
                   isPassword: true,
@@ -184,8 +207,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // Confirm Password Field
                 CustomTextFormField(
-                  label: 'Confirm Password',
-                  hintText: 're-enter your password',
+                  label: l10n.confirmPassword,
+                  hintText: l10n.reenterPassword,
                   controller: _confirmPasswordController,
                   validator: (value) => AppValidator.validateConfirmPassword(
                     value,
@@ -207,9 +230,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     elevation: 2,
                   ),
-                  child: const Text(
-                    'Sign up',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  child: Text(
+                    l10n.signUp,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 25),
@@ -218,9 +244,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Already have an account? ',
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    Text(
+                      l10n.alreadyHaveAccount,
+                      style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
                     InkWell(
                       onTap: () {
@@ -230,9 +256,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           LoginScreen.routeName,
                         );
                       },
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.login,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

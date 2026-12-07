@@ -4,16 +4,19 @@ class DialogUtils {
   // ========== Loading Dialog ==========
   // بيعرض دايلوج بـ CircularProgressIndicator أثناء العمليات الطويلة
   // barrierDismissible = false علشان المستخدم ميقدرش يقفله بالضغط برا
-  static void showLoadingDialog(BuildContext context) {
+  static void showLoadingDialog(
+    BuildContext context, {
+    String message = 'Please wait...',
+  }) {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const AlertDialog(
+      builder: (_) => AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 16),
-            Text('Please wait...'),
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Expanded(child: Text(message)),
           ],
         ),
       ),
@@ -35,11 +38,13 @@ class DialogUtils {
     required String message,
     String? posBottomTitle,
     VoidCallback? posBottomAction,
+    String? negBottomTitle,
+    VoidCallback? negBottomAction,
   }) {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
         ),
@@ -48,10 +53,25 @@ class DialogUtils {
           style: const TextStyle(fontSize: 16),
         ),
         actions: [
+          if (negBottomTitle != null)
+            TextButton(
+              onPressed:
+                  negBottomAction ??
+                  () => Navigator.of(dialogContext, rootNavigator: true).pop(),
+              child: Text(
+                negBottomTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
           if (posBottomTitle != null)
             TextButton(
-              onPressed: posBottomAction ??
-                  () => Navigator.of(context, rootNavigator: true).pop(),
+              onPressed:
+                  posBottomAction ??
+                  () => Navigator.of(dialogContext, rootNavigator: true).pop(),
               child: Text(
                 posBottomTitle,
                 style: const TextStyle(
