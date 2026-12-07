@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:todo_app/l10n/app_localizations.dart';
 import 'package:todo_app/providers/app_auth_provider.dart';
 import 'package:todo_app/ui/common/custom_text_form_field.dart';
 import 'package:todo_app/ui/home/home_screen.dart';
@@ -99,6 +100,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: const Color(0xFF004182),
       body: SafeArea(
@@ -133,25 +136,25 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 35),
 
                 // Welcome Headings
-                const Text(
-                  'Welcome Back To Route',
-                  style: TextStyle(
+                Text(
+                  l10n.welcomeBack,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Please sign in with your mail',
-                  style: TextStyle(color: Colors.white70, fontSize: 16),
+                Text(
+                  l10n.signInPrompt,
+                  style: const TextStyle(color: Colors.white70, fontSize: 16),
                 ),
                 const SizedBox(height: 30),
 
                 // Email Field
                 CustomTextFormField(
-                  label: 'E-mail address',
-                  hintText: 'enter your email',
+                  label: l10n.emailAddress,
+                  hintText: l10n.enterYourEmail,
                   controller: _emailController,
                   validator: AppValidator.validateEmail,
                   keyboardType: TextInputType.emailAddress,
@@ -160,8 +163,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // Password Field
                 CustomTextFormField(
-                  label: 'Password',
-                  hintText: 'enter your password',
+                  label: l10n.password,
+                  hintText: l10n.enterYourPassword,
                   controller: _passwordController,
                   validator: AppValidator.validatePassword,
                   isPassword: true,
@@ -170,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // Forgot Password
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
                     onPressed: () {
                       // Forgot password — placeholder
@@ -179,9 +182,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.zero,
                     ),
-                    child: const Text(
-                      'Forgot password',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.forgotPassword,
+                      style: const TextStyle(
                         fontSize: 16,
                         color: Colors.white,
                         fontWeight: FontWeight.w400,
@@ -203,9 +206,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     elevation: 2,
                   ),
-                  child: const Text(
-                    'Login',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  child: Text(
+                    l10n.login,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 25),
@@ -214,18 +220,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      "Don't have an account? ",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    Text(
+                      l10n.dontHaveAccount,
+                      style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
                     InkWell(
                       onTap: () {
                         // pushNamed علشان يقدر يرجع من Register للـ Login
                         Navigator.pushNamed(context, RegisterScreen.routeName);
                       },
-                      child: const Text(
-                        'Create Account',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.createAccount,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

@@ -1,66 +1,69 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:todo_app/firebase_options.dart';
+import 'package:todo_app/l10n/app_localizations.dart';
 import 'package:todo_app/providers/app_auth_provider.dart';
+import 'package:todo_app/providers/settings_provider.dart';
+import 'package:todo_app/providers/task_provider.dart';
 import 'package:todo_app/ui/home/home_screen.dart';
 import 'package:todo_app/ui/login/login_screen.dart';
 import 'package:todo_app/ui/register/register_screen.dart';
+import 'package:todo_app/ui/splash/splash_screen.dart';
+import 'package:todo_app/ui/utils/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Auto Login: نشوف لو في يوزر مسجّل دخول مسبقاً من جلسة قديمة
-  // Firebase بيحتفظ بالـ session تلقائياً، لو في يوزر مش هيبقى null
-  User? currentUser = FirebaseAuth.instance.currentUser;
+  final currentUser = FirebaseAuth.instance.currentUser;
+  final settingsProvider = SettingsProvider();
+  await settingsProvider.loadSettings();
 
   runApp(
-    ChangeNotifierProvider(
-      // نعمل الـ provider وعلى طول نحط اليوزر الحالي (لو موجود)
-      create: (_) => AppAuthProvider()..firebaseUser = currentUser,
-      child: MyApp(isLoggedIn: currentUser != null),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AppAuthProvider()..firebaseUser = currentUser,
+        ),
+        ChangeNotifierProvider(create: (_) => TaskProvider()),
+        ChangeNotifierProvider.value(value: settingsProvider),
+      ],
+      child: const MyApp(),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  // بنمرر هل في يوزر موجود مسبقاً أو لأ
-  final bool isLoggedIn;
-
-  const MyApp({super.key, required this.isLoggedIn});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final settingsProvider = Provider.of<SettingsProvider>(context);
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedItemColor: Colors.blue,
-          unselectedItemColor: Colors.grey,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFDFECDB),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.blue,
-          elevation: 0,
-        ),
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: Colors.lightBlue,
-        ),
-        useMaterial3: false,
-      ),
-      title: 'TODO APP',
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: settingsProvider.themeMode,
+      locale: settingsProvider.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      onGenerateTitle: (ctx) => ctx.l10n.appTitle,
       routes: {
+        SplashScreen.routeName: (_) => const SplashScreen(),
         LoginScreen.routeName: (_) => const LoginScreen(),
         RegisterScreen.routeName: (_) => const RegisterScreen(),
         HomeScreen.routeName: (_) => const HomeScreen(),
       },
-      // Auto Login: لو اليوزر موجود → HomeScreen مباشرة
-      // لو مش موجود → LoginScreen
-      initialRoute: isLoggedIn ? HomeScreen.routeName : LoginScreen.routeName,
+      initialRoute: SplashScreen.routeName,
     );
   }
 }

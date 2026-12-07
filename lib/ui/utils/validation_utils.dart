@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class AppValidator {
   static String? validateFullName(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -60,6 +62,37 @@ class AppValidator {
     }
     if (value != password) {
       return "Passwords don't match";
+    }
+    return null;
+  }
+
+  static String? validateTaskTitle(String? value, {String? errorMessage}) {
+    if (value == null || value.trim().isEmpty) {
+      return errorMessage ?? 'Please enter task title';
+    }
+    return null;
+  }
+
+  static String? validateTaskDescription(
+    String? value, {
+    String? errorMessage,
+  }) {
+    if (value == null || value.trim().isEmpty) {
+      return errorMessage ?? 'Please enter task description';
+    }
+    return null;
+  }
+
+  static String? validateTaskDate(DateTime? value, {String? errorMessage}) {
+    if (value == null) {
+      return errorMessage ?? 'Please select a date';
+    }
+    return null;
+  }
+
+  static String? validateTaskTime(TimeOfDay? value, {String? errorMessage}) {
+    if (value == null) {
+      return errorMessage ?? 'Please select a time';
     }
     return null;
   }
