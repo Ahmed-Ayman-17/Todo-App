@@ -160,6 +160,22 @@ class _ListScreenState extends State<ListScreen> {
                     fontSize: 16,
                   ),
                 ),
+                todayStyle: DayStyle(
+                  decoration: BoxDecoration(
+                    color: dayCardColor,
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                  ),
+                  dayStrStyle: TextStyle(
+                    color: inactiveTextColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                  dayNumStyle: TextStyle(
+                    color: inactiveTextColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
               ),
             ),
           ],

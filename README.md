@@ -1,4 +1,4 @@
-# To-Do App (Flutter + Firebase)
+![alt text](image.png)# To-Do App (Flutter + Firebase)
 
 A full-featured task management Flutter application built with **Provider**, **Firebase Authentication**, **Cloud Firestore (real-time streams)**, **Light & Dark themes**, and **English / Arabic localization**.
 
